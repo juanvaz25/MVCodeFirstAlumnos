@@ -1,0 +1,41 @@
+# Archivos de usuario
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Archivos de compilación
+bin/
+obj/
+out/
+[Bb]uild/
+
+# Archivos de publicación
+*.Publish.xml
+publish/
+
+# Paquetes
+*.nupkg
+*.snupkg
+*.nuspec
+packages/
+*.dll
+*.exe
+*.pdb
+
+# Configuración de VS
+.vs/
+.vscode/
+
+# Archivos de logs
+*.log
+
+# Archivos de sistema
+[Tt]humbs.db
+[Dd]esktop.ini
+$RECYCLE.BIN/
+
+# Secretos y settings locales
+appsettings.Development.json
+appsettings.Local.json

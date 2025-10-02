@@ -1,0 +1,81 @@
+﻿@model MVCodeFirstAlumnos.Models.Parcial
+@{
+    ViewData["Title"] = $"Asignar Notas - {Model.Nombre}";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<!-- Mostrar mensajes de TempData -->
+@if (TempData["Success"] != null)
+{
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            toastr.success('@TempData["Success"]', 'Éxito');
+        });
+    </script>
+}
+
+@if (TempData["Error"] != null)
+{
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            toastr.error('@TempData["Error"]', 'Error');
+        });
+    </script>
+}
+
+<p><strong>Materia:</strong> @Model.Materia.Nombre</p>
+<p><strong>Fecha:</strong> @Model.Fecha.ToString("dd/MM/yyyy HH:mm")</p>
+<p><strong>Rango de notas:</strong> @Model.NotaMinima - @Model.NotaMaxima</p>
+
+<form asp-action="GuardarNotas" method="post">
+    <input type="hidden" name="parcialId" value="@Model.Id" />
+
+    <div class="table-responsive">
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Alumno</th>
+                    <th>DNI</th>
+                    <th>Nota</th>
+                    <th>Observaciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var inscripcion in Model.Materia.Inscripciones.Where(i => i.Activa))
+                {
+                    var notaExistente = Model.Notas.FirstOrDefault(n => n.AlumnoId == inscripcion.AlumnoId);
+                    <tr>
+                        <td>@inscripcion.Alumno.NombreCompleto</td>
+                        <td>@inscripcion.Alumno.DNI</td>
+                        <td>
+                            <input type="number"
+                                   name="notas[@inscripcion.Id]"
+                                   class="form-control"
+                                   min="@Model.NotaMinima"
+                                   max="@Model.NotaMaxima"
+                                   step="0.01"
+                                   value="@(notaExistente?.Valor)" />
+                        </td>
+                        <td>
+                            <input type="text"
+                                   name="observaciones[@inscripcion.Id]"
+                                   class="form-control"
+                                   value="@(notaExistente?.Observaciones)"
+                                   placeholder="Observaciones opcionales..." />
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="mb-3">
+        <button type="submit" class="btn btn-success">
+            <i class="fas fa-save"></i> Guardar Notas
+        </button>
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Cancelar
+        </a>
+    </div>
+</form>

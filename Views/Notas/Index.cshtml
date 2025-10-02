@@ -1,0 +1,257 @@
+﻿@model IEnumerable<MVCodeFirstAlumnos.Models.Nota>
+@{
+    ViewData["Title"] = "Mis Notas";
+}
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2><i class="fas fa-chart-line"></i> @ViewData["Title"]</h2>
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="alert alert-info text-center">
+                <i class="fas fa-info-circle fa-3x mb-3"></i>
+                <h4>No tienes notas registradas</h4>
+                <p>Aún no tienes calificaciones. Las notas aparecerán aquí una vez que los profesores las carguen.</p>
+                <hr>
+                <p class="mb-0">
+                    <a asp-controller="Materias" asp-action="Index" class="btn btn-primary">
+                        <i class="fas fa-book"></i> Ver Materias Disponibles
+                    </a>
+                </p>
+            </div>
+        }
+        else
+        {
+            <!-- Resumen general -->
+            
+                var totalNotas = Model.Count();
+                var notasAprobadas = Model.Count(n => n.Aprobado);
+                var promedioGeneral = Model.Average(n => n.Valor);
+            
+            
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card text-center bg-primary text-white">
+                        <div class="card-body">
+                            <i class="fas fa-clipboard-list fa-2x mb-2"></i>
+                            <h4>@totalNotas</h4>
+                            <p class="mb-0">Total Evaluaciones</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center bg-success text-white">
+                        <div class="card-body">
+                            <i class="fas fa-check-circle fa-2x mb-2"></i>
+                            <h4>@notasAprobadas</h4>
+                            <p class="mb-0">Aprobadas</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center bg-warning text-white">
+                        <div class="card-body">
+                            <i class="fas fa-times-circle fa-2x mb-2"></i>
+                            <h4>@(totalNotas - notasAprobadas)</h4>
+                            <p class="mb-0">Desaprobadas</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center @(promedioGeneral >= 6 ? "bg-success" : "bg-danger") text-white">
+                        <div class="card-body">
+                            <i class="fas fa-chart-bar fa-2x mb-2"></i>
+                            <h4>@promedioGeneral.ToString("F2")</h4>
+                            <p class="mb-0">Promedio General</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla de notas -->
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-list"></i> Detalle de Notas</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th><i class="fas fa-book"></i> Materia</th>
+                                    <th><i class="fas fa-file-alt"></i> Parcial</th>
+                                    <th><i class="fas fa-calendar"></i> Fecha Parcial</th>
+                                    <th><i class="fas fa-star"></i> Nota</th>
+                                    <th><i class="fas fa-check-circle"></i> Estado</th>
+                                    <th><i class="fas fa-comment"></i> Observaciones</th>
+                                    <th><i class="fas fa-clock"></i> Fecha Registro</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var nota in Model.OrderBy(n => n.Parcial.Materia.Nombre).ThenBy(n => n.Parcial.Fecha))
+                                {
+                                    <tr>
+                                        <td>
+                                            <strong>@nota.Parcial.Materia.Nombre</strong>
+                                            <br>
+                                            <small class="text-muted">
+                                                @nota.Parcial.Materia.Cuatrimestre°C - @nota.Parcial.Materia.Año
+                                            </small>
+                                        </td>
+                                        <td>@nota.Parcial.Nombre</td>
+                                        <td>
+                                            @nota.Parcial.Fecha.ToString("dd/MM/yyyy")
+                                            <br>
+                                            <small class="text-muted">@nota.Parcial.Fecha.ToString("HH:mm")</small>
+                                        </td>
+                                        <td>
+                                            <span class="fs-5 fw-bold @(nota.Aprobado ? "text-success" : "text-danger")">
+                                                @nota.Valor
+                                            </span>
+                                            <br>
+                                            <small class="text-muted">
+                                                / @nota.Parcial.NotaMaxima
+                                            </small>
+                                        </td>
+                                        <td>
+                                            @if (nota.Aprobado)
+                                            {
+                                                <span class="badge bg-success">
+                                                    <i class="fas fa-check"></i> Aprobado
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-danger">
+                                                    <i class="fas fa-times"></i> Desaprobado
+                                                </span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (!string.IsNullOrEmpty(nota.Observaciones))
+                                            {
+                                                <span data-bs-toggle="tooltip" title="@nota.Observaciones">
+                                                    <i class="fas fa-comment-alt text-info"></i>
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">-</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @nota.FechaRegistro.ToString("dd/MM/yyyy")
+                                            <br>
+                                            <small class="text-muted">@nota.FechaRegistro.ToString("HH:mm")</small>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resumen por materia -->
+            <div class="mt-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-chart-pie"></i> Resumen por Materia</h5>
+                    </div>
+                    <div class="card-body">
+                        @{
+                            var resumenPorMateria = Model.GroupBy(n => new { 
+                                Id = n.Parcial.Materia.Id,
+                                Nombre = n.Parcial.Materia.Nombre,
+                                Cuatrimestre = n.Parcial.Materia.Cuatrimestre,
+                                Año = n.Parcial.Materia.Año
+                            });
+                        }
+                        
+                        <div class="row">
+                            @foreach (var grupo in resumenPorMateria)
+                            {
+                                var promedio = grupo.Average(n => n.Valor);
+                                var aprobados = grupo.Count(n => n.Aprobado);
+                                var total = grupo.Count();
+                                var porcentajeAprobacion = (aprobados * 100.0 / total);
+                                
+                                <div class="col-md-6 col-lg-4 mb-3">
+                                    <div class="card h-100 @(promedio >= 6 ? "border-success" : "border-danger")">
+                                        <div class="card-header @(promedio >= 6 ? "bg-success" : "bg-danger") text-white">
+                                            <h6 class="card-title mb-0">
+                                                <i class="fas fa-book"></i> @grupo.Key.Nombre
+                                            </h6>
+                                            <small>@grupo.Key.Cuatrimestre° Cuatrimestre @grupo.Key.Año</small>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row text-center">
+                                                <div class="col-6">
+                                                    <div class="border-end">
+                                                        <h4 class="@(promedio >= 6 ? "text-success" : "text-danger")">
+                                                            @promedio.ToString("F2")
+                                                        </h4>
+                                                        <small class="text-muted">Promedio</small>
+                                                    </div>
+                                                </div>
+                                                <div class="col-6">
+                                                    <h4 class="text-primary">@total</h4>
+                                                    <small class="text-muted">Evaluaciones</small>
+                                                </div>
+                                            </div>
+                                            <hr>
+                                            <div class="row">
+                                                <div class="col-12">
+                                                    <div class="progress mb-2" style="height: 20px;">
+                                                        <div class="progress-bar bg-success" 
+                                                             style="width: @porcentajeAprobacion.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)%">
+                                                            @aprobados/@total
+                                                        </div>
+                                                    </div>
+                                                    <small class="text-muted">
+                                                        @porcentajeAprobacion.ToString("F1")% de aprobación
+                                                    </small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="card-footer">
+                                            <span class="badge @(promedio >= 6 ? "bg-success" : promedio >= 4 ? "bg-warning" : "bg-danger")">
+                                                @if (promedio >= 6)
+                                                {
+                                                    <i class="fas fa-check"></i> <text>Promocionado</text>
+                                                }
+                                                else if (promedio >= 4)
+                                                {
+                                                    <i class="fas fa-exclamation"></i> <text>Regular</text>
+                                                }
+                                                else
+                                                {
+                                                    <i class="fas fa-times"></i> <text>Libre</text>
+                                                }
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Inicializar tooltips
+        document.addEventListener('DOMContentLoaded', function() {
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+        });
+    </script>
+}

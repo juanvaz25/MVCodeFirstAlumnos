@@ -1,0 +1,87 @@
+﻿@model IEnumerable<MVCodeFirstAlumnos.Models.Materia>
+@{
+    ViewData["Title"] = "Materias";
+}
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2>@ViewData["Title"]</h2>
+            @if (User.IsInRole("Administrador"))
+            {
+                <a asp-action="Create" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Nueva Materia
+                </a>
+            }
+        </div>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show">
+                @TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show">
+                @TempData["Error"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <div class="row">
+            @foreach (var materia in Model)
+            {
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">@materia.Nombre</h5>
+                            <p class="card-text">@materia.Descripcion</p>
+                            <small class="text-muted">
+                                <strong>Profesor:</strong> @(materia.Profesor?.NombreCompleto ?? "Sin asignar")<br>
+                                <strong>Cuatrimestre:</strong> @materia.Cuatrimestre - @materia.Año<br>
+                                <strong>Horas:</strong> @materia.CantidadHoras
+                            </small>
+                        </div>
+                        <div class="card-footer">
+                            @if (User.IsInRole("Alumno"))
+                            {
+                                @if (ViewBag.MateriasInscripto != null && ViewBag.MateriasInscripto.Contains(materia.Id))
+                                {
+                                    <form asp-action="Desinscribirse" method="post" class="d-inline">
+                                        <input type="hidden" name="id" value="@materia.Id" />
+                                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('¿Estás seguro de desinscribirte?')">
+                                            Desinscribirse
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form asp-action="Inscribirse" method="post" class="d-inline">
+                                        <input type="hidden" name="id" value="@materia.Id" />
+                                        <button type="submit" class="btn btn-sm btn-success">
+                                            Inscribirse
+                                        </button>
+                                    </form>
+                                }
+                            }
+
+                            <a asp-action="Details" asp-route-id="@materia.Id" class="btn btn-sm btn-outline-primary">
+                                Ver Detalles
+                            </a>
+
+                            @if (User.IsInRole("Profesor"))
+                            {
+                                <a asp-controller="Parciales" asp-action="Index" class="btn btn-sm btn-outline-warning">
+                                    Parciales
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

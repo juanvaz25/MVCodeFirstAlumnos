@@ -1,0 +1,164 @@
+﻿<!-- Views/Materias/Create.cshtml - Versión mejorada -->
+@model MVCodeFirstAlumnos.Models.Materia
+@{
+    ViewData["Title"] = "Nueva Materia";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<div class="row">
+    <div class="col-md-8">
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show">
+                <i class="fas fa-exclamation-triangle"></i>
+                @TempData["Error"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Nombre" class="form-label">
+                    <i class="fas fa-book"></i> Nombre de la Materia *
+                </label>
+                <input asp-for="Nombre" class="form-control" placeholder="Ej: Matemática, Historia, etc." />
+                <span asp-validation-for="Nombre" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Descripcion" class="form-label">
+                    <i class="fas fa-align-left"></i> Descripción
+                </label>
+                <textarea asp-for="Descripcion" class="form-control" rows="3"
+                          placeholder="Descripción opcional de la materia..."></textarea>
+                <span asp-validation-for="Descripcion" class="text-danger"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label asp-for="CantidadHoras" class="form-label">
+                        <i class="fas fa-clock"></i> Cantidad de Horas *
+                    </label>
+                    <input asp-for="CantidadHoras" class="form-control" type="number"
+                           min="1" max="500" placeholder="64" />
+                    <span asp-validation-for="CantidadHoras" class="text-danger"></span>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="Cuatrimestre" class="form-label">
+                        <i class="fas fa-calendar"></i> Cuatrimestre *
+                    </label>
+                    <select asp-for="Cuatrimestre" class="form-select">
+                        <option value="">Seleccionar...</option>
+                        <option value="1">Primer Cuatrimestre</option>
+                        <option value="2">Segundo Cuatrimestre</option>
+                    </select>
+                    <span asp-validation-for="Cuatrimestre" class="text-danger"></span>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="Año" class="form-label">
+                        <i class="fas fa-calendar-alt"></i> Año *
+                    </label>
+                    <input asp-for="Año" class="form-control" type="number"
+                           min="2020" max="2030" value="@DateTime.Now.Year" />
+                    <span asp-validation-for="Año" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ProfesorId" class="form-label">
+                    <i class="fas fa-user-tie"></i> Profesor Asignado
+                </label>
+                <select asp-for="ProfesorId" asp-items="ViewBag.Profesores" class="form-select">
+                    <option value="">Sin profesor asignado (se puede asignar después)</option>
+                </select>
+                <span asp-validation-for="ProfesorId" class="text-danger"></span>
+                <div class="form-text">
+                    <i class="fas fa-info-circle"></i>
+                    Si no asignas un profesor ahora, podrás hacerlo más tarde editando la materia.
+                </div>
+            </div>
+
+            <div class="alert alert-info">
+                <i class="fas fa-lightbulb"></i>
+                <strong>Nota:</strong> Los campos marcados con (*) son obligatorios.
+                El profesor puede asignarse opcionalmente ahora o más tarde.
+            </div>
+
+            <div class="mb-3">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Crear Materia
+                </button>
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5><i class="fas fa-question-circle"></i> Ayuda</h5>
+            </div>
+            <div class="card-body">
+                <h6>Consejos para crear materias:</h6>
+                <ul class="small">
+                    <li><strong>Nombre:</strong> Usa nombres descriptivos y únicos</li>
+                    <li><strong>Horas:</strong> Cantidad total de horas cátedra</li>
+                    <li><strong>Cuatrimestre:</strong> 1° o 2° según corresponda</li>
+                    <li><strong>Profesor:</strong> Opcional, se puede asignar después</li>
+                </ul>
+
+                <hr>
+
+                <h6>¿No hay profesores disponibles?</h6>
+                <p class="small">
+                    Si no aparecen profesores en la lista, primero debes
+                    <a asp-controller="Usuarios" asp-action="Create" class="text-decoration-none">
+                        crear usuarios con rol "Profesor"
+                    </a>.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Debug del formulario
+            const form = document.querySelector('form');
+            form.addEventListener('submit', function(e) {
+                console.log('=== DATOS DEL FORMULARIO ===');
+                const formData = new FormData(this);
+                for (let [key, value] of formData.entries()) {
+                    console.log(`${key}: ${value}`);
+                }
+                console.log('===============================');
+            });
+
+            // Validación del año automática
+            const añoInput = document.querySelector('input[name="Año"]');
+            if (añoInput && !añoInput.value) {
+                añoInput.value = new Date().getFullYear();
+            }
+
+            // Validación de horas sugeridas
+            const horasInput = document.querySelector('input[name="CantidadHoras"]');
+            if (horasInput) {
+                horasInput.addEventListener('blur', function() {
+                    if (this.value && (this.value < 30 || this.value > 200)) {
+                        if (!confirm('Las horas parecen inusuales (normalmente entre 30-200). ¿Continuar?')) {
+                            this.focus();
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+}

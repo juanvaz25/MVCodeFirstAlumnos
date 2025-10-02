@@ -1,0 +1,110 @@
+﻿@model MVCodeFirstAlumnos.Models.Parcial
+@{
+    ViewData["Title"] = "Nuevo Parcial";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<div class="row">
+    <div class="col-md-8">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="MateriaId" class="form-label">Materia</label>
+                <select asp-for="MateriaId" asp-items="ViewBag.Materias" class="form-select">
+                    <option value="">Seleccionar materia...</option>
+                </select>
+                <span asp-validation-for="MateriaId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Nombre" class="form-label"></label>
+                <input asp-for="Nombre" class="form-control" placeholder="Ej: Primer Parcial" />
+                <span asp-validation-for="Nombre" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Descripcion" class="form-label"></label>
+                <textarea asp-for="Descripcion" class="form-control" rows="3" placeholder="Descripción del parcial (opcional)"></textarea>
+                <span asp-validation-for="Descripcion" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Fecha" class="form-label"></label>
+                <input asp-for="Fecha" class="form-control" type="datetime-local" />
+                <span asp-validation-for="Fecha" class="text-danger"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="NotaMinima" class="form-label"></label>
+                    <input asp-for="NotaMinima" class="form-control" type="number" step="0.01" value="1" min="0" max="10" />
+                    <span asp-validation-for="NotaMinima" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="NotaMaxima" class="form-label"></label>
+                    <input asp-for="NotaMaxima" class="form-control" type="number" step="0.01" value="10" min="1" max="10" />
+                    <span asp-validation-for="NotaMaxima" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i>
+                <strong>Información:</strong> Una vez creado el parcial, podrás asignar notas a los alumnos inscriptos en la materia.
+            </div>
+
+            <div class="mb-3">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Crear Parcial
+                </button>
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-lightbulb"></i> Ayuda</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Consejos para crear parciales:</strong></p>
+                <ul class="small">
+                    <li>Elige un nombre descriptivo (ej: "Primer Parcial", "Parcial Integrador")</li>
+                    <li>La fecha puede ser futura para programar evaluaciones</li>
+                    <li>Las notas van de 1 a 10 por defecto</li>
+                    <li>Puedes modificar el rango de calificación si es necesario</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        // Validación personalizada en el cliente
+        document.addEventListener('DOMContentLoaded', function() {
+            const notaMinima = document.querySelector('input[name="NotaMinima"]');
+            const notaMaxima = document.querySelector('input[name="NotaMaxima"]');
+
+            function validarNotas() {
+                const min = parseFloat(notaMinima.value) || 0;
+                const max = parseFloat(notaMaxima.value) || 10;
+
+                if (min >= max) {
+                    notaMaxima.setCustomValidity('La nota máxima debe ser mayor a la nota mínima');
+                } else {
+                    notaMaxima.setCustomValidity('');
+                }
+            }
+
+            notaMinima.addEventListener('change', validarNotas);
+            notaMaxima.addEventListener('change', validarNotas);
+        });
+    </script>
+}
